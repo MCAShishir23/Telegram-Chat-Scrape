@@ -1,0 +1,267 @@
+{
+  "name": "Telegram 3",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "82b488e6-a3e9-4f87-a485-2d0a24bcd7a0",
+      "name": "Telegram Trigger",
+      "webhookId": "661f5baa-b533-4478-9bdb-b884516c9c1b",
+      "credentials": {
+        "telegramApi": {
+          "id": "ETJRfjYiUD0VHZGq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Telegram message data le lo\nconst message = $input.first().json.message;\n\n// Check karo ki message aur reply_to_message exist karta hai\nif (message && message.reply_to_message) {\n  return [\n    {\n      json: {\n        userId: message.from?.id || null,\n        userName: `${message.from?.first_name || ''} ${message.from?.last_name || ''}`.trim(),\n        replyText: message.text || '',\n        repliedToText: message.reply_to_message?.text || ''\n      }\n    }\n  ];\n}\n\n// Agar reply nahi hai toh kuch mat bhejo\nreturn [];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e8b8ed99-fcf8-46d3-ba4f-9b3b6fa6d141",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 988257466,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=988257466"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "userId": "{{ $json.userId }}",
+            "status": "replied",
+            "replyText": "{{ $json.replyText }}"
+          },
+          "matchingColumns": [
+            "userId"
+          ],
+          "schema": [
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sourceGroup",
+              "displayName": "sourceGroup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "scrapedOn",
+              "displayName": "scrapedOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "segment",
+              "displayName": "segment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentOn",
+              "displayName": "sentOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "replyText",
+              "displayName": "replyText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        0
+      ],
+      "id": "e1098e11-dc90-47bc-b23b-6ac6617349e9",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "height": 272,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "e509b4b1-454f-4524-b4df-3bbe36ff6864",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 930431487,
+          "message": {
+            "message_id": 17,
+            "from": {
+              "id": 1492168950,
+              "is_bot": false,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761288870,
+            "text": "hey"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f276fc62-5033-4014-8c82-e55958d7dad6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+  },
+  "id": "uTmemEmYzZqSLcj8",
+  "tags": []
+}

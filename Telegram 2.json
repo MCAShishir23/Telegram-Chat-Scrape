@@ -1,0 +1,993 @@
+{
+  "name": "Telegram 2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1072,
+        -448
+      ],
+      "id": "4303b557-059d-44b9-a533-93dac0840f30",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 988257466,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=988257466"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRangeA1",
+              "range": "A1:H"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        -448
+      ],
+      "id": "e47e3ea6-b043-4a44-b5e5-74457a250309",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -592,
+        -448
+      ],
+      "id": "f67e7f34-8c29-4ac9-875c-b1c31611b106",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -192
+      ],
+      "id": "68619150-8b78-4f94-a194-5283123bdb10"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI marketing assistant for a crypto project called **CryptoBoost**.\n\nWrite a short, exciting, and natural promotional message for a Telegram user.  \nKeep it under 150 characters, avoid excessive emojis, and end with a clear call-to-action.  \n\nDetails to use:\n- Segment: {{ $json.segment }}\n- Username: {{ $json.username }}\n- Source Group: {{ $json.sourceGroup }}\n\nFocus on making it sound personal and relevant to the user's crypto interests.  \nThe message should create excitement and encourage them to explore CryptoBoost.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -240,
+        -624
+      ],
+      "id": "81a95858-f173-4661-b9ff-d7f313fbd1e3",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -320
+      ],
+      "id": "14768ed5-4376-4a41-8dbb-2722a2311362",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SN39aPboVsprx08B",
+          "name": "shishir23"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1492168950",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        -624
+      ],
+      "id": "a4685636-0242-4f3a-953e-a597c86fcdf2",
+      "name": "Send a text message",
+      "webhookId": "5490320f-448b-412b-9fd1-3952935013cb",
+      "credentials": {
+        "telegramApi": {
+          "id": "ETJRfjYiUD0VHZGq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 988257466,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=988257466"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "userId": "={{ $json.result.from.id }}",
+            "status": "sent",
+            "sentOn": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "userId"
+          ],
+          "schema": [
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sourceGroup",
+              "displayName": "sourceGroup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "scrapedOn",
+              "displayName": "scrapedOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "segment",
+              "displayName": "segment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sentOn",
+              "displayName": "sentOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "replyText",
+              "displayName": "replyText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        -624
+      ],
+      "id": "204c2f0f-f418-409d-805a-0fc01a6e0651",
+      "name": "Update row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "height": 672,
+        "width": 1632,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1088,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "3dd1ca92-268e-4815-81a5-46814ec5a2ad",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2025-10-24T09:55:44.776+05:30",
+          "Readable date": "October 24th 2025, 9:55:44 am",
+          "Readable time": "9:55:44 am",
+          "Day of week": "Friday",
+          "Year": "2025",
+          "Month": "October",
+          "Day of month": "24",
+          "Hour": "09",
+          "Minute": "55",
+          "Second": "44",
+          "Timezone": "Asia/Calcutta (UTC+05:30)"
+        }
+      }
+    ],
+    "Get row(s) in sheet": [
+      {
+        "json": {
+          "row_number": 2,
+          "userId": 123,
+          "username": "user1",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T03:29:04.268Z",
+          "segment": "General",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "userId": 456,
+          "username": "user2",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T03:29:04.269Z",
+          "segment": "General",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "userId": 123,
+          "username": "user1",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:00:15.415Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 5,
+          "userId": 456,
+          "username": "user2",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:00:15.415Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 6,
+          "userId": 123,
+          "username": "user1",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:03:55.641Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 7,
+          "userId": 456,
+          "username": "user2",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:03:55.641Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 8,
+          "userId": 123,
+          "username": "user1",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:19:20.968Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 9,
+          "userId": 456,
+          "username": "user2",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:19:20.968Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 10,
+          "userId": 123,
+          "username": "user1",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:37:43.846Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      },
+      {
+        "json": {
+          "row_number": 11,
+          "userId": 456,
+          "username": "user2",
+          "firstName": "",
+          "sourceGroup": "https://t.me/coingecko",
+          "scrapedOn": "2025-10-24T04:37:43.846Z",
+          "segment": "unsegmented",
+          "status": "pending"
+        }
+      }
+    ],
+    "Basic LLM Chain": [
+      {
+        "json": {
+          "text": "Hey user1! From CoinGecko? CryptoBoost helps you find market gems & boost your portfolio. Ready to gain an edge? Explore now: [link]"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user2! From CoinGecko, right? Ready to truly BOOST your crypto journey? 🚀 CryptoBoost delivers key insights. Explore now: [Link]"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user1! Love the CoinGecko group. Ready to seriously boost your crypto? 🚀 CryptoBoost unlocks new opportunities. Explore now! [Link]"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user2! Spotted you in CoinGecko. Ready to truly boost your crypto? CryptoBoost unlocks next-level potential ✨ Learn more: [link]"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user1! Tracking crypto trends on Coingecko? CryptoBoost gives you the edge you need! 🚀 Discover more: cryptoboost.io"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user2! Fellow crypto enthusiast from CoinGecko. Ready to boost your portfolio? CryptoBoost has insights you need. Discover more! 🚀"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user1! As a CoinGecko user, you know crypto. Want to amplify your portfolio? Discover CryptoBoost! 🔥 Dive in: cryptoboost.io"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user2! 👋 On Coingecko? CryptoBoost helps maximize your crypto potential. Get the edge you need! Discover more: [link]"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user1, active in CoinGecko? CryptoBoost helps you find the next big gain before anyone else. Get ahead of the market! Join us: [Link]"
+        }
+      },
+      {
+        "json": {
+          "text": "Hey user2! Love staying on top of crypto trends? CryptoBoost helps you turn those insights into real gains. Ready to boost your portfolio? Check it out: [Link]"
+        }
+      }
+    ],
+    "Send a text message": [
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 7,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284261,
+            "text": "Hey user1! From CoinGecko? CryptoBoost helps you find market gems & boost your portfolio. Ready to gain an edge? Explore now: link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 132,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 173,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 8,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284261,
+            "text": "Hey user2! From CoinGecko, right? Ready to truly BOOST your crypto journey? 🚀 CryptoBoost delivers key insights. Explore now: Link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 133,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 174,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 9,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284261,
+            "text": "Hey user1! Love the CoinGecko group. Ready to seriously boost your crypto? 🚀 CryptoBoost unlocks new opportunities. Explore now! Link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 136,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 177,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 10,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284262,
+            "text": "Hey user2! Spotted you in CoinGecko. Ready to truly boost your crypto? CryptoBoost unlocks next-level potential ✨ Learn more: link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 132,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 173,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 11,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284262,
+            "text": "Hey user1! Tracking crypto trends on Coingecko? CryptoBoost gives you the edge you need! 🚀 Discover more: cryptoboost.io\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 107,
+                "length": 14,
+                "type": "url"
+              },
+              {
+                "offset": 123,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 164,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 12,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284262,
+            "text": "Hey user2! Fellow crypto enthusiast from CoinGecko. Ready to boost your portfolio? CryptoBoost has insights you need. Discover more! 🚀\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 137,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 178,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 13,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284262,
+            "text": "Hey user1! As a CoinGecko user, you know crypto. Want to amplify your portfolio? Discover CryptoBoost! 🔥 Dive in: cryptoboost.io\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 115,
+                "length": 14,
+                "type": "url"
+              },
+              {
+                "offset": 131,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 172,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 14,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284263,
+            "text": "Hey user2! 👋 On Coingecko? CryptoBoost helps maximize your crypto potential. Get the edge you need! Discover more: link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 122,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 163,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 15,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284263,
+            "text": "Hey user1, active in CoinGecko? CryptoBoost helps you find the next big gain before anyone else. Get ahead of the market! Join us: Link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 137,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 178,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 16,
+            "from": {
+              "id": 8488792318,
+              "is_bot": true,
+              "first_name": "CryptoBoost Assistant",
+              "username": "CryptoBoostHelperBot"
+            },
+            "chat": {
+              "id": 1492168950,
+              "first_name": "Yash",
+              "last_name": "Srivastava",
+              "type": "private"
+            },
+            "date": 1761284263,
+            "text": "Hey user2! Love staying on top of crypto trends? CryptoBoost helps you turn those insights into real gains. Ready to boost your portfolio? Check it out: Link\n\nThis message was sent automatically with n8n",
+            "entities": [
+              {
+                "offset": 159,
+                "length": 41,
+                "type": "italic"
+              },
+              {
+                "offset": 200,
+                "length": 3,
+                "type": "text_link",
+                "url": "https://n8n.io/?utm_source=n8n-internal&utm_medium=powered_by&utm_campaign=n8n-nodes-base.telegram_4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+              }
+            ],
+            "link_preview_options": {
+              "is_disabled": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "786cee16-3ae3-43c0-8e5c-df870f74b1f3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+  },
+  "id": "ZuJ08xjWFIcQmTBu",
+  "tags": []
+}

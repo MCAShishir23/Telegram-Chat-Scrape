@@ -1,0 +1,630 @@
+{
+  "name": "Telegram 1",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        -592
+      ],
+      "id": "feaa4961-1620-49c8-ae0f-e5f16a7fbd0a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        -592
+      ],
+      "id": "c9744b30-5d69-4182-9483-e28c78969065",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        -592
+      ],
+      "id": "c3a3c40d-f97f-4c6b-bc82-6e4c6d921629",
+      "name": "Loop Over Items",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -400
+      ],
+      "id": "691b2124-7614-4601-a3ad-637f6a33ed22"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://telegram-scraper-api-jy66.onrender.com/scrape",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"group_link\": \"https://t.me/coingecko\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -16,
+        -592
+      ],
+      "id": "5a7fc203-f3e4-4dc2-9dc5-2b9bc43f8200",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ✅ Safe and clean Function Node for formatting members\n\nconst data = $input.first().json;\n\n// Check if we got a members array from the previous HTTP Request\nif (!data.members || !Array.isArray(data.members)) {\n  return [\n    {\n      json: {\n        error: true,\n        message: \"No valid members array found in input\",\n        input: data\n      }\n    }\n  ];\n}\n\n// Map the members array safely\nconst formatted = data.members.map(user => ({\n  json: {\n    userId: user.id,\n    username: user.username || \"unknown\",\n    firstName: user.first_name || \"\",\n    sourceGroup: data.group || \"unknown\",\n    segment: data.segment || \"unsegmented\",\n    scrapedOn: data.scraped_on || new Date().toISOString(),\n    status: \"pending\",\n    sentOn: \"\",\n    replyText: \"\"\n  }\n}));\n\nreturn formatted;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        -592
+      ],
+      "id": "7475e79c-9e78-4984-9ea5-29f32257f780",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 988257466,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=988257466"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "userId": "={{ $json.userId }}",
+            "username": "={{ $json.username }}",
+            "firstName": "={{ $json.firstName }}",
+            "sourceGroup": "={{ $json.sourceGroup }}",
+            "scrapedOn": "={{ $json.scrapedOn }}",
+            "segment": "={{ $json.segment }}",
+            "status": "={{ $json.status }}",
+            "sentOn": "={{ $json.sentOn }}",
+            "replyText": "={{ $json.replyText }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sourceGroup",
+              "displayName": "sourceGroup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scrapedOn",
+              "displayName": "scrapedOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "segment",
+              "displayName": "segment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentOn",
+              "displayName": "sentOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replyText",
+              "displayName": "replyText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        -592
+      ],
+      "id": "4a974d61-6a83-4272-b70e-ed2a75bdfbcc",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 988257466,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=988257466"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "=pending"
+            }
+          ]
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRangeA1",
+              "range": "A1:H"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        -592
+      ],
+      "id": "ff02063b-cee4-421f-9b0a-e140628f46c5",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all input items (each user row from Google Sheet)\nconst items = $input.all();\n\nconst results = items.map(item => {\n  const user = item.json;\n  let segment = 'General';\n\n  // Make sure group name exists\n  const groupName = (user.sourceGroup || '').toLowerCase();\n\n  // Segment logic\n  if (groupName.includes('defi')) {\n    segment = 'DeFi Enthusiast';\n  } else if (groupName.includes('meme') || groupName.includes('shib')) {\n    segment = 'Meme Coin Trader';\n  } else if (groupName.includes('nft')) {\n    segment = 'NFT Collector';\n  } else if (groupName.includes('bitcoin') || groupName.includes('btc')) {\n    segment = 'Bitcoin Maxi';\n  }\n\n  // Return updated user object with new segment\n  return {\n    json: {\n      ...user,\n      segment,\n    },\n  };\n});\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -592
+      ],
+      "id": "4e4c805e-b83e-4c01-afd3-98e4ae046160",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo",
+          "mode": "list",
+          "cachedResultName": "Complete n8n Telegram Automation System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 988257466,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18extqtJnh1pzcsZhVTgF7ncgSxpv9jh8PgixJFkRYmo/edit#gid=988257466"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "segment": "={{ $json.segment }}",
+            "userId": "={{ $json.userId }}"
+          },
+          "matchingColumns": [
+            "userId"
+          ],
+          "schema": [
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sourceGroup",
+              "displayName": "sourceGroup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "scrapedOn",
+              "displayName": "scrapedOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "segment",
+              "displayName": "segment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sentOn",
+              "displayName": "sentOn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "replyText",
+              "displayName": "replyText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -592
+      ],
+      "id": "e733be2a-00a7-4b16-a3f5-3fe22230be3f",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HeLtzxOiUt9IOimd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "height": 704,
+        "width": 1856,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -656,
+        -784
+      ],
+      "typeVersion": 1,
+      "id": "f92b09be-6e28-4087-9627-093138f2c966",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2025-10-23T23:00:19.475+05:30",
+          "Readable date": "October 23rd 2025, 11:00:19 pm",
+          "Readable time": "11:00:19 pm",
+          "Day of week": "Thursday",
+          "Year": "2025",
+          "Month": "October",
+          "Day of month": "23",
+          "Hour": "23",
+          "Minute": "00",
+          "Second": "19",
+          "Timezone": "Asia/Calcutta (UTC+05:30)"
+        }
+      }
+    ],
+    "HTTP Request": [
+      {
+        "json": {
+          "status": "success",
+          "group": "https://t.me/coingecko",
+          "total_members": 2,
+          "members": [
+            {
+              "username": "user1",
+              "id": 123
+            },
+            {
+              "username": "user2",
+              "id": 456
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "631e8408-5eb4-4f7c-8847-6e96f95a0d4f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ac3f6345d4890e8cb25222295ca3ff03f7ac39909fc2be3088233abbe52230b"
+  },
+  "id": "hISzEi3oBHV4rhTA",
+  "tags": []
+}
